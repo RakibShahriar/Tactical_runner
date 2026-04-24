@@ -27,10 +27,10 @@ PLAYER_LANE_SWITCH_SPEED = 240.0
 BASE_FORWARD_SPEED = 72.0
 MAX_ADDITIONAL_SPEED = 110.0
 
-BULLET_SPEED = 290.0
-BULLET_DAMAGE = 1
-BULLET_RADIUS = 3.4
-BULLET_COOLDOWN = 0.17
+bulletSpeed = 320.0
+bulletDamage = 1.5
+bulletRedius = 3.4
+coolDownBullet = 0.17
 BULLET_TTL = 3.2
 
 RPG_SPEED = 225.0
@@ -181,7 +181,7 @@ def estimate_shots_before_collision(row_z):
     distance = max(0.0, row_z - player_z - 12.0)
     est_speed = max(BASE_FORWARD_SPEED, forward_speed)
     t = distance / est_speed
-    return max(0, int(t / BULLET_COOLDOWN) + 1)
+    return max(0, int(t / coolDownBullet) + 1)
 
 
 def ensure_survivable_row(row_obs, row_z):
@@ -301,7 +301,7 @@ def fire_bullet():
     if game_over:
         return
     now = current_time_sec()
-    if now - last_bullet_time < BULLET_COOLDOWN:
+    if now - last_bullet_time < coolDownBullet:
         return
     last_bullet_time = now
 
@@ -313,8 +313,8 @@ def fire_bullet():
             "x": spawn_x,
             "z": spawn_z,
             "vx": 0.0,
-            "vz": BULLET_SPEED + forward_speed * 0.45,
-            "radius": BULLET_RADIUS,
+            "vz": bulletSpeed + forward_speed * 0.45,
+            "radius": bulletRedius,
             "ttl": BULLET_TTL,
         }
     )
@@ -447,7 +447,7 @@ def update_bullets(dt):
                 break
 
         if hit is not None:
-            hit["health"] -= BULLET_DAMAGE
+            hit["health"] -= bulletDamage
             if hit["health"] <= 0:
                 destroy_obstacle(hit)
             continue
