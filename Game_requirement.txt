@@ -1,0 +1,21 @@
+This project is a 3D tactical runner game where the player moves automatically along a three-lane track while 
+facing dynamically generated obstacles. Each obstacle has a health value and must be destroyed using a shooting system 
+before collision.The player must make real-time decisions by selecting which obstacles to destroy based on their health
+and position. Special mechanics such as near-miss detection allow players to build a focus meter, enabling temporary slow-motion
+gameplay. Power-ups such as RPG weapons provide strategic advantages by allowing instant destruction of obstacles.
+
+Lane-Based Movement System (3-lane switching)
+Automatic Forward Movement Mechanism
+Shooting System & Bullet Mechanics
+Collision Detection (player vs obstacles, bullets vs obstacles)
+Health, Lives & Game Over Logic
+Obstacle Generation System (lane-based spawning)
+Obstacle Types & Health Management (normal, heavy, weak)
+Decision System (ensuring at least one survivable lane)
+Power-Up System (RPG implementation)
+Near-Miss Detection & Focus Meter System
+3D Environment Rendering (track, lanes, boundaries)
+3D Player & Obstacle Models (cuboids, cylinders, spheres)
+Camera System (dynamic third-person runner view)
+HUD/UI Display (score, lives, focus meter, speed)
+Game Speed Scaling & Difficulty Adjustment
