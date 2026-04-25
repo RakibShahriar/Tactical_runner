@@ -17,30 +17,31 @@ TRACK_HALF_WIDTH = 84.0
 TRACK_VIEW_AHEAD = 520.0
 TRACK_VIEW_BEHIND = 80.0
 
-PLAYER_MAX_HEALTH = 100
-PLAYER_MAX_LIVES = 3
-PLAYER_COLLISION_RADIUS = 10.0
-PLAYER_COLLISION_FRONT = 12.0
-PLAYER_LANE_SWITCH_SPEED = 240.0
+playerHealth = 100
+playerlife = 3
+playercolRadius = 10.0
+player_col_font = 12.0
+player_lane_chng_speed = 240.0
 
 BASE_FORWARD_SPEED = 72.0
-MAX_ADDITIONAL_SPEED = 110.0
+forward_speed = BASE_FORWARD_SPEED
+max_added_speed = 110.0
 
-BULLET_SPEED = 320.0
-BULLET_DAMAGE = 1.5
-BULLET_RADIUS = 3.4
-BULLET_COOLDOWN = 0.17
+bulletSpeed = 320.0
+bulletDamage = 1.5
+bulletRedius = 3.4
+bulletCool = 0.17
 BULLET_TTL = 3.2
 
-RPG_SPEED = 225.0
-RPG_BLAST_RADIUS = 26.0
-RPG_COOLDOWN = 0.8
+rpgSpeed = 225.0
+rpgRedius = 26.0
+rpgCool = 0.5
 RPG_TTL = 2.5
 
-FOCUS_MAX = 100.0
-FOCUS_GAIN_NEAR_MISS = 16.0
-FOCUS_ACTIVATION_COST = 35.0
-FOCUS_SLOW_FACTOR = 0.45
+maximumFocus = 100.0
+focusGain = 16.0
+focusCost = 35.0
+focusSlowFactor = 0.45
 
 SPAWN_LOOKAHEAD = 420.0
 SPAWN_START_OFFSET = 180.0
@@ -88,8 +89,8 @@ OBSTACLE_TYPES = {
 player_lane = 1
 player_x = 0.0
 player_z = 0.0
-player_health = PLAYER_MAX_HEALTH
-player_lives = PLAYER_MAX_LIVES
+player_health = playerHealth
+player_lives = playerlife
 invulnerable_time = 0.0
 
 forward_speed = BASE_FORWARD_SPEED
@@ -126,25 +127,18 @@ camera_x = 0.0
 camera_y = 62.0
 camera_z = -120.0
 
-
-# ---------------------------
-# Utility and game logic
-# ---------------------------
+# Utility and game logic functions
 def clamp(v, lo, hi):
     return max(lo, min(hi, v))
-
 
 def lerp(a, b, t):
     return a + (b - a) * t
 
-
 def current_time_sec():
     return glutGet(GLUT_ELAPSED_TIME) * 0.001
 
-
 def lane_target_x():
     return LANE_CENTERS[player_lane]
-
 
 def obstacle_type_for_difficulty():
     weak_w = clamp(0.44 - 0.045 * difficulty, 0.10, 0.45)
@@ -177,12 +171,11 @@ def obstacle_from_type(lane, z_pos, kind, row_id):
         "near_miss_awarded": False,
     }
 
-
 def estimate_shots_before_collision(row_z):
     distance = max(0.0, row_z - player_z - 12.0)
-    est_speed = max(BASE_FORWARD_SPEED, forward_speed)
+    est_speed = max(forward_speed, forward_speed)
     t = distance / est_speed
-    return max(0, int(t / BULLET_COOLDOWN) + 1)
+    return max(0, int(t / bulletCool) + 1)
 
 
 def ensure_survivable_row(row_obs, row_z):
@@ -212,7 +205,6 @@ def ensure_survivable_row(row_obs, row_z):
     easiest["color"] = weak_cfg["color"]
     return row_obs
 
-
 def spawn_row(z_spawn):
     global row_counter, obstacles
 
@@ -238,14 +230,12 @@ def spawn_row(z_spawn):
 
     obstacles.extend(row_obs)
 
-
 def maybe_spawn_obstacles():
     global next_row_z
     while next_row_z < player_z + SPAWN_LOOKAHEAD:
         spawn_row(next_row_z)
         gap = BASE_ROW_GAP - min(20.0, difficulty * 2.8) + random.uniform(-4.0, 10.0)
         next_row_z += max(25.0, gap)
-
 
 def spawn_powerup(z_spawn):
     lane = random.randint(0, 2)
@@ -269,20 +259,18 @@ def maybe_spawn_powerups():
 
 def add_focus(value):
     global focus_meter
-    focus_meter = clamp(focus_meter + value, 0.0, FOCUS_MAX)
-
+    focus_meter = clamp(focus_meter + value, 0.0, maximumFocus)
 
 def activate_focus():
     global focus_active, focus_timer, focus_meter
     if game_over or focus_active:
         return
-    if focus_meter < FOCUS_ACTIVATION_COST:
+    if focus_meter < focusCost:
         return
 
-    focus_meter -= FOCUS_ACTIVATION_COST
+    focus_meter -= focusCost
     focus_active = True
     focus_timer = 2.2 + clamp(focus_meter / 24.0, 0.0, 2.2)
-
 
 def shift_lane(direction):
     global player_lane
@@ -297,7 +285,7 @@ def fire_bullet():
         return
 
     now = current_time_sec()
-    if now - last_bullet_time < BULLET_COOLDOWN:
+    if now - last_bullet_time < bulletCool:
         return
 
     last_bullet_time = now
@@ -305,11 +293,10 @@ def fire_bullet():
         "x": player_x,
         "z": player_z + 10.0,
         "vx": 0.0,
-        "vz": BULLET_SPEED + forward_speed * 0.45,
-        "radius": BULLET_RADIUS,
+        "vz": bulletSpeed + forward_speed * 0.45,
+        "radius": bulletRedius,
         "ttl": BULLET_TTL,
     })
-
 
 def fire_rpg():
     global last_rpg_time, rpg_ammo
@@ -317,7 +304,7 @@ def fire_rpg():
         return
 
     now = current_time_sec()
-    if now - last_rpg_time < RPG_COOLDOWN:
+    if now - last_rpg_time < rpgCool:
         return
 
     last_rpg_time = now
@@ -325,7 +312,7 @@ def fire_rpg():
     rpg_projectiles.append({
         "x": player_x,
         "z": player_z + 12.0,
-        "vz": RPG_SPEED + forward_speed * 0.50,
+        "vz": rpgSpeed + forward_speed * 0.50,
         "ttl": RPG_TTL,
     })
 
@@ -343,7 +330,7 @@ def explode_rpg(x, z):
         dx = obs["x"] - x
         dz = obs["z"] - z
         extra = obs["radius"] * 0.75
-        if dx * dx + dz * dz <= (RPG_BLAST_RADIUS + extra) ** 2:
+        if dx * dx + dz * dz <= (rpgRedius + extra) ** 2:
             victims.append(obs)
 
     for obs in victims:
@@ -369,7 +356,7 @@ def apply_player_damage(damage):
         game_over = True
         return
 
-    player_health = PLAYER_MAX_HEALTH
+    player_health = playerHealth
     player_lane = 1
     player_x = lane_target_x()
     invulnerable_time = 1.1
@@ -388,9 +375,9 @@ def apply_player_damage(damage):
 def update_difficulty(dt):
     global difficulty, forward_speed
     difficulty = 1.0 + elapsed_play_time / 30.0 + score / 430.0
-    target_speed = BASE_FORWARD_SPEED + min(MAX_ADDITIONAL_SPEED, elapsed_play_time * 1.1 + score * 0.035)
-    forward_speed = lerp(forward_speed, target_speed, clamp(dt * 2.6, 0.0, 1.0))
-
+    added_speed = min(max_added_speed, elapsed_play_time * 0.35 + score * 0.01)
+    target_speed = BASE_FORWARD_SPEED + added_speed
+    forward_speed = lerp(forward_speed, target_speed, clamp(dt * 1.25, 0.0, 1.0))
 
 def update_camera(dt):
     global camera_x, camera_y, camera_z
@@ -404,12 +391,11 @@ def update_camera(dt):
     camera_y = lerp(camera_y, desired_y, alpha)
     camera_z = lerp(camera_z, desired_z, alpha)
 
-
 def update_player(dt):
     global player_x
     target_x = lane_target_x()
     delta = target_x - player_x
-    max_step = PLAYER_LANE_SWITCH_SPEED * dt
+    max_step = player_lane_chng_speed * dt
     player_x += clamp(delta, -max_step, max_step)
 
 
@@ -438,7 +424,7 @@ def update_bullets(dt):
                 break
 
         if hit is not None:
-            hit["health"] -= BULLET_DAMAGE
+            hit["health"] -= bulletDamage
             if hit["health"] <= 0:
                 destroy_obstacle(hit)
             continue
@@ -446,7 +432,6 @@ def update_bullets(dt):
         alive.append(b)
 
     bullets[:] = alive
-
 
 def update_rpg_projectiles(dt):
     alive = []
@@ -458,7 +443,7 @@ def update_rpg_projectiles(dt):
         for obs in obstacles:
             if abs(obs["z"] - rocket["z"]) > 20.0:
                 continue
-            if abs(obs["x"] - rocket["x"]) <= RPG_BLAST_RADIUS:
+            if abs(obs["x"] - rocket["x"]) <= rpgRedius:
                 explode_rpg(rocket["x"], rocket["z"])
                 exploded = True
                 break
@@ -484,22 +469,21 @@ def update_obstacles_and_collisions():
         if obs["z"] < player_z - DESPAWN_DISTANCE_BEHIND:
             if not obs["near_miss_awarded"]:
                 lateral = abs(obs["x"] - player_x)
-                collision_band = PLAYER_COLLISION_RADIUS + obs["radius"]
+                collision_band = playercolRadius + obs["radius"]
                 if collision_band < lateral <= NEAR_MISS_MAX_LATERAL:
-                    add_focus(FOCUS_GAIN_NEAR_MISS)
+                    add_focus(focusGain)
                 obs["near_miss_awarded"] = True
             continue
 
         dz = abs(obs["z"] - (player_z + 4.0))
         dx = abs(obs["x"] - player_x)
-        if dz <= PLAYER_COLLISION_FRONT and dx <= PLAYER_COLLISION_RADIUS + obs["radius"]:
+        if dz <= player_col_font and dx <= playercolRadius + obs["radius"]:
             apply_player_damage(obs["damage"])
             continue
 
         keep.append(obs)
 
     obstacles[:] = keep
-
 
 def update_powerups(dt):
     global rpg_ammo, score
@@ -521,7 +505,6 @@ def update_powerups(dt):
         keep.append(p)
 
     powerups[:] = keep
-
 
 def update_game(dt):
     global elapsed_play_time, player_z, distance_run, invulnerable_time
@@ -545,7 +528,7 @@ def update_game(dt):
     update_difficulty(dt)
     update_player(dt)
 
-    sim_factor = FOCUS_SLOW_FACTOR if focus_active else 1.0
+    sim_factor = focusSlowFactor if focus_active else 1.0
     dz = forward_speed * sim_factor * dt
     player_z += dz
     distance_run = player_z * 0.1
@@ -558,7 +541,6 @@ def update_game(dt):
     update_powerups(dt)
     update_camera(dt)
 
-
 def reset_game():
     global player_lane, player_x, player_z, player_health, player_lives, invulnerable_time
     global forward_speed, difficulty, score, distance_run, focus_meter, focus_active, focus_timer
@@ -570,8 +552,8 @@ def reset_game():
     player_lane = 1
     player_x = 0.0
     player_z = 0.0
-    player_health = PLAYER_MAX_HEALTH
-    player_lives = PLAYER_MAX_LIVES
+    player_health = playerHealth
+    player_lives = playerlife
     invulnerable_time = 0.0
 
     forward_speed = BASE_FORWARD_SPEED
@@ -605,10 +587,7 @@ def reset_game():
     camera_y = 62.0
     camera_z = -125.0
 
-
-# ---------------------------
 # Rendering helpers
-# ---------------------------
 def draw_text(x, y, text, font=GLUT_BITMAP_HELVETICA_18):
     glColor3f(1.0, 1.0, 1.0)
     glMatrixMode(GL_PROJECTION)
@@ -628,18 +607,14 @@ def draw_text(x, y, text, font=GLUT_BITMAP_HELVETICA_18):
     glMatrixMode(GL_PROJECTION)
     glPopMatrix()
     glMatrixMode(GL_MODELVIEW)
-
-
 def draw_scaled_cube(sx, sy, sz):
     glPushMatrix()
     glScalef(sx, sy, sz)
     glutSolidCube(1.0)
     glPopMatrix()
 
-
 def draw_sphere(radius, slices=14, stacks=14):
     gluSphere(gluNewQuadric(), radius, slices, stacks)
-
 
 def draw_track():
     start_z = int((player_z - TRACK_VIEW_BEHIND) // 24.0) * 24
@@ -689,7 +664,6 @@ def draw_track():
     glVertex3f(TRACK_HALF_WIDTH, 0.0, end_z)
     glEnd()
 
-
 def draw_player():
     glPushMatrix()
     glTranslatef(player_x, 0.0, player_z)
@@ -725,7 +699,6 @@ def draw_player():
     glRotatef(-90.0, 1.0, 0.0, 0.0)
     gluCylinder(gluNewQuadric(), 1.6, 1.6, 7.0, 10, 10)
     glPopMatrix()
-
     glColor3f(0.80, 0.80, 0.86)
     glPushMatrix()
     glTranslatef(0.0, 14.5, 4.0)
@@ -734,7 +707,6 @@ def draw_player():
     glPopMatrix()
 
     glPopMatrix()
-
 
 def draw_obstacle(obs):
     glPushMatrix()
@@ -791,9 +763,7 @@ def draw_obstacle(obs):
     glVertex3f(-w + 0.6 + (2 * w - 1.2) * ratio, y + 1.8, 0.1)
     glVertex3f(-w + 0.6, y + 1.8, 0.1)
     glEnd()
-
     glPopMatrix()
-
 
 def draw_bullet(b):
     glPushMatrix()
@@ -802,7 +772,6 @@ def draw_bullet(b):
     draw_sphere(2.1, 10, 10)
     glPopMatrix()
 
-
 def draw_rpg(rocket):
     glPushMatrix()
     glTranslatef(rocket["x"], 9.8, rocket["z"])
@@ -810,7 +779,6 @@ def draw_rpg(rocket):
     glRotatef(-90.0, 1.0, 0.0, 0.0)
     gluCylinder(gluNewQuadric(), 2.1, 1.1, 8.0, 12, 10)
     glPopMatrix()
-
 
 def draw_powerup(powerup):
     glPushMatrix()
@@ -834,15 +802,12 @@ def draw_powerup(powerup):
     glTranslatef(0.0, 0.0, 2.6)
     draw_sphere(0.9, 10, 10)
     glPopMatrix()
-
     glPopMatrix()
-
 
 def draw_text_in_hud(x, y, text, font=GLUT_BITMAP_HELVETICA_18):
     glRasterPos2f(x, y)
     for ch in text:
         glutBitmapCharacter(font, ord(ch))
-
 
 def draw_bar_2d(x, y, w, h, ratio, fg, bg):
     r = clamp(ratio, 0.0, 1.0)
@@ -863,7 +828,6 @@ def draw_bar_2d(x, y, w, h, ratio, fg, bg):
     glVertex3f(x + 1.0, y + h - 1.0, 0.1)
     glEnd()
 
-
 def draw_hud():
     glMatrixMode(GL_PROJECTION)
     glPushMatrix()
@@ -882,10 +846,10 @@ def draw_hud():
     draw_text_in_hud(18, WINDOW_H - 132, f"Distance: {int(distance_run)}m")
 
     draw_text_in_hud(18, 70, "Health")
-    draw_bar_2d(18, 48, 230, 16, player_health / float(PLAYER_MAX_HEALTH), (0.20, 0.92, 0.28), (0.12, 0.12, 0.12))
+    draw_bar_2d(18, 48, 230, 16, player_health / float(playerHealth), (0.20, 0.92, 0.28), (0.12, 0.12, 0.12))
 
     draw_text_in_hud(18, 38, "Focus")
-    draw_bar_2d(18, 16, 230, 16, focus_meter / FOCUS_MAX, (0.22, 0.70, 1.0), (0.12, 0.12, 0.12))
+    draw_bar_2d(18, 16, 230, 16, focus_meter / maximumFocus, (0.22, 0.70, 1.0), (0.12, 0.12, 0.12))
 
     if focus_active:
         glColor3f(0.30, 0.82, 1.0)
@@ -908,16 +872,12 @@ def draw_hud():
         "A/D or Arrow: Lane | Space/LMB: Shoot | E/RMB: RPG | F: Focus | P: Pause",
         GLUT_BITMAP_HELVETICA_12,
     )
-
     glPopMatrix()
     glMatrixMode(GL_PROJECTION)
     glPopMatrix()
     glMatrixMode(GL_MODELVIEW)
 
-
-# ---------------------------
 # GLUT callbacks
-# ---------------------------
 def setupCamera():
     glMatrixMode(GL_PROJECTION)
     glLoadIdentity()
@@ -955,13 +915,11 @@ def keyboardListener(key, _x, _y):
     elif k == b"\x1b":
         raise SystemExit
 
-
 def specialKeyListener(key, _x, _y):
     if key == GLUT_KEY_LEFT:
         shift_lane(-1)
     elif key == GLUT_KEY_RIGHT:
         shift_lane(1)
-
 
 def mouseListener(button, state, _x, _y):
     if state != GLUT_DOWN:
@@ -970,7 +928,6 @@ def mouseListener(button, state, _x, _y):
         fire_bullet()
     elif button == GLUT_RIGHT_BUTTON:
         fire_rpg()
-
 
 def idle():
     global last_frame_time
@@ -982,7 +939,6 @@ def idle():
 
     update_game(dt)
     glutPostRedisplay()
-
 
 def showScreen():
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT)
@@ -1037,7 +993,7 @@ def showScreen():
     glutSwapBuffers()
 
 
-# ---------------------------
+# --------------------
 # Main
 # ---------------------------
 def main():
